@@ -1,0 +1,45 @@
+@import "tailwindcss";
+
+@theme {
+  --color-primary: #8B3A3A;
+  --color-primary-foreground: #FFFFFF;
+  --color-secondary: #FDF5F5;
+  --color-secondary-foreground: #8B3A3A;
+  --color-accent: #D4AF37;
+  --color-muted: #F3E5E5;
+  --color-muted-foreground: #6B7280;
+  
+  --font-serif: "Playfair Display", serif;
+  --font-sans: "Inter", sans-serif;
+}
+
+@layer base {
+  body {
+    @apply bg-secondary text-gray-900 font-sans;
+  }
+  
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-serif;
+  }
+}
+
+/* Custom styles for react-datepicker to match theme */
+.react-datepicker {
+  @apply border-none shadow-xl rounded-2xl p-4 font-sans;
+  border: none !important;
+}
+
+.react-datepicker__header {
+  @apply bg-white border-none;
+  border: none !important;
+}
+
+.react-datepicker__day--selected {
+  @apply bg-primary text-white rounded-full;
+  background-color: var(--color-primary) !important;
+}
+
+.react-datepicker__day:hover {
+  @apply bg-muted rounded-full;
+}
+

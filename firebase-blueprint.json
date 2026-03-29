@@ -1,0 +1,67 @@
+{
+  "entities": {
+    "appointment": {
+      "title": "Appointment",
+      "description": "A beauty service appointment.",
+      "type": "object",
+      "properties": {
+        "clientName": { "type": "string", "description": "Name of the client." },
+        "phone": { "type": "string", "description": "Phone number of the client." },
+        "date": { "type": "string", "format": "date", "description": "Date of the appointment (YYYY-MM-DD)." },
+        "time": { "type": "string", "description": "Time of the appointment (HH:mm)." },
+        "status": { "type": "string", "enum": ["active", "completed", "cancelled"], "description": "Status of the appointment." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Creation timestamp." }
+      },
+      "required": ["clientName", "phone", "date", "time", "status", "createdAt"]
+    },
+    "blocked_slot": {
+      "title": "Blocked Slot",
+      "description": "A manually blocked time slot.",
+      "type": "object",
+      "properties": {
+        "date": { "type": "string", "format": "date", "description": "Date of the block." },
+        "time": { "type": "string", "description": "Time of the block." },
+        "reason": { "type": "string", "description": "Reason for blocking." }
+      },
+      "required": ["date", "time"]
+    },
+    "public_slot": {
+      "title": "Public Slot",
+      "description": "A non-PII record of a taken time slot.",
+      "type": "object",
+      "properties": {
+        "date": { "type": "string", "format": "date" },
+        "time": { "type": "string" }
+      },
+      "required": ["date", "time"]
+    },
+    "blocked_date": {
+      "title": "Blocked Date",
+      "description": "A manually blocked entire date.",
+      "type": "object",
+      "properties": {
+        "date": { "type": "string", "format": "date" },
+        "reason": { "type": "string" }
+      },
+      "required": ["date"]
+    }
+  },
+  "firestore": {
+    "/appointments/{appointmentId}": {
+      "schema": "appointment",
+      "description": "Collection of beauty service appointments."
+    },
+    "/blocked_slots/{slotId}": {
+      "schema": "blocked_slot",
+      "description": "Collection of manually blocked time slots."
+    },
+    "/public_slots/{slotId}": {
+      "schema": "public_slot",
+      "description": "Publicly visible taken slots."
+    },
+    "/blocked_dates/{dateId}": {
+      "schema": "blocked_date",
+      "description": "Collection of manually blocked dates."
+    }
+  }
+}

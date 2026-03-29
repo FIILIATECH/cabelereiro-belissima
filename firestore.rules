@@ -1,0 +1,112 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // Collection: appointments
+    // Document ID: auto-generated
+    // Fields:
+    //   - clientName: string (required, 1-100 chars)
+    //   - phone: string (required, 8-20 chars)
+    //   - date: string (required, YYYY-MM-DD)
+    //   - time: string (required, HH:mm)
+    //   - status: string (required, ['active', 'completed', 'cancelled'])
+    //   - createdAt: timestamp (required)
+    //
+    // Collection: blocked_slots
+    // Document ID: auto-generated
+    // Fields:
+    //   - date: string (required, YYYY-MM-DD)
+    //   - time: string (required, HH:mm)
+    //   - reason: string (optional)
+    //
+    // Collection: blocked_dates
+    // Document ID: auto-generated
+    // Fields:
+    //   - date: string (required, YYYY-MM-DD)
+    //   - reason: string (optional)
+    //
+    // ===============================================================
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+    
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isAuthenticated() && 
+        request.auth.token.email in ["luanvinisilva93@gmail.com", "balissimacosmeticos.aju@gmail.com", "belissimacosmeticos.aju@gmail.com"] && 
+        request.auth.token.email_verified == true;
+    }
+
+    function isValidAppointment(data) {
+      return data.keys().hasAll(['clientName', 'phone', 'date', 'time', 'status', 'createdAt']) &&
+             data.clientName is string && data.clientName.size() >= 1 && data.clientName.size() <= 100 &&
+             data.phone is string && data.phone.size() >= 8 && data.phone.size() <= 20 &&
+             data.date is string && data.date.matches('^\\d{4}-\\d{2}-\\d{2}$') &&
+             data.time is string && data.time.matches('^\\d{2}:\\d{2}$') &&
+             data.status in ['active', 'completed', 'cancelled'] &&
+             data.createdAt is timestamp;
+    }
+
+    function isValidBlockedSlot(data) {
+      return data.keys().hasAll(['date', 'time']) &&
+             data.date is string && data.date.matches('^\\d{4}-\\d{2}-\\d{2}$') &&
+             data.time is string && data.time.matches('^\\d{2}:\\d{2}$');
+    }
+
+    function isValidBlockedDate(data) {
+      return data.keys().hasAll(['date']) &&
+             data.date is string && data.date.matches('^\\d{4}-\\d{2}-\\d{2}$');
+    }
+
+    // ===============================================================
+    // Rules
+    // ===============================================================
+
+    match /appointments/{appointmentId} {
+      // Allow public creation (guest scheduling)
+      allow create: if isValidAppointment(request.resource.data);
+      
+      // Allow users to read their own appointments
+      allow read: if isAdmin() || (isAuthenticated() && resource.data.userId == request.auth.uid);
+      
+      // Allow admin to update and delete
+      allow update, delete: if isAdmin();
+    }
+
+    match /public_slots/{slotId} {
+      // Allow public to read to check availability
+      allow read: if true;
+      
+      // Allow creation during booking (guest)
+      allow create: if request.resource.data.keys().hasAll(['date', 'time']) &&
+                      request.resource.data.date is string &&
+                      request.resource.data.time is string;
+
+      // Allow admin to manage
+      allow update, delete: if isAdmin();
+    }
+
+    match /blocked_slots/{slotId} {
+      // Allow public to read to check availability
+      allow read: if true;
+      
+      // Allow admin to manage blocks
+      allow write: if isAdmin();
+    }
+
+    match /blocked_dates/{dateId} {
+      // Allow public to read to check availability
+      allow read: if true;
+      
+      // Allow admin to manage blocked dates
+      allow write: if isAdmin() && isValidBlockedDate(request.resource.data);
+    }
+  }
+}
